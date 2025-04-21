@@ -23,6 +23,7 @@ class AgentConfig(BaseModel):
     """Whether to enable think tool"""
     enable_finish: bool = Field(default=True)
     """Whether to enable finish tool"""
+    enable_mcp_tools: bool = Field(default=True)
     enable_prompt_extensions: bool = Field(default=True)
     """Whether to enable prompt extensions"""
     disabled_microagents: list[str] = Field(default_factory=list)
