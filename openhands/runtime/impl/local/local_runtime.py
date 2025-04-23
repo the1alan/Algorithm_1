@@ -68,10 +68,7 @@ def check_dependencies(code_repo_path: str, poetry_venvs_path: str):
     import libtmux
 
     server = libtmux.Server()
-    try:
-        session = server.new_session(session_name='test-session')
-    except Exception as e:
-        raise ValueError('tmux is not properly installed or available on the path.')
+    session = server.new_session(session_name='test-session')
     pane = session.attached_pane
     pane.send_keys('echo "test"')
     pane_output = '\n'.join(pane.cmd('capture-pane', '-p').stdout)
