@@ -99,16 +99,18 @@ class CachingCondenser(Condenser, ABC):
         is no way to cache could be used, so we save a little money this way.
         Effectively reversing ConversationMemory.apply_prompt_caching
         """
-        for message in messages:
-            content = message['content']
-            if content is not None:
-                if isinstance(content, list):
-                    content = content[-1]
-                if (
-                    isinstance(content, dict)
-                    and content.get('cache_control') is not None
-                ):
-                    content['cache_control'] = None
+        if len(messages) == 0:
+            return
+
+        # only disable the cache for the last message(our new prompt), so
+        # we can have a cache read for rest of the conversation.
+        content = messages[-1]['content']
+
+        if content is not None:
+            if isinstance(content, list):
+                content = content[-1]
+            if isinstance(content, dict) and content.get('cache_control') is not None:
+                content['cache_control'] = None
 
     @abstractmethod
     def createCondensationPrompt(
