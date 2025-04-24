@@ -7,7 +7,7 @@ from mcp.client.sse import sse_client
 from pydantic import BaseModel, Field
 
 from openhands.core.logger import openhands_logger as logger
-from openhands.mcp.tool import BaseTool, MCPClientTool
+from openhands.mcp.tool import MCPClientTool
 
 
 class MCPClient(BaseModel):
@@ -18,13 +18,17 @@ class MCPClient(BaseModel):
     session: Optional[ClientSession] = None
     exit_stack: AsyncExitStack = AsyncExitStack()
     description: str = 'MCP client tools for server interaction'
-    tools: List[BaseTool] = Field(default_factory=list)
-    tool_map: Dict[str, BaseTool] = Field(default_factory=dict)
+    tools: List[MCPClientTool] = Field(default_factory=list)
+    tool_map: Dict[str, MCPClientTool] = Field(default_factory=dict)
 
     class Config:
         arbitrary_types_allowed = True
 
-    async def connect_sse(self, server_url: str, timeout: float = 30.0) -> None:
+    async def connect_sse(
+        self, server_url: str,
+        timeout: float = 30.0, 
+        api_key: str | None = None
+    ) -> None:
         """Connect to an MCP server using SSE transport.
 
         Args:
@@ -42,6 +46,7 @@ class MCPClient(BaseModel):
                 streams_context = sse_client(
                     url=server_url,
                     timeout=timeout,  # Pass the timeout to sse_client
+                    headers={"Authorization": f"Bearer {api_key}"} if api_key else None
                 )
                 streams = await self.exit_stack.enter_async_context(streams_context)
                 self.session = await self.exit_stack.enter_async_context(
