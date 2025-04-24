@@ -11,8 +11,8 @@ from openhands.server.settings import (
     GETSettingsModel,
     POSTSettingsCustomSecrets,
     POSTSettingsModel,
-    Settings,
 )
+from openhands.storage.data_models.settings import Settings
 from openhands.server.shared import SettingsStoreImpl, config, server_config
 from openhands.server.types import AppMode
 
